@@ -64,6 +64,12 @@ build:
     - '@echo "after"'
 ```
 
+Each line of `commands:` becomes its own Makefile recipe line, and Make runs
+every line in a separate shell. A multi-line shell construct such as an
+`if`/`else` must therefore be joined with a trailing `\` and `;`, as in a
+Makefile (see the `build:` in `sdk.yml`). `${{ INHERIT }}` inserts the base's
+lines as one block, so a base that uses such a construct stays intact.
+
 ## Build instructions
 
 ### Setting up the workspace
@@ -105,9 +111,12 @@ make sdk-build
 ```
 
 `make sdk-envsetup` prints only the message in `overlay-example/sdk.yml`:
-it replaced `example`'s envsetup. `make sdk-build` prints a message, then
-`example`'s own build message (inherited with `${{ INHERIT }}`), then
-another message, and still depends on `sdk-envsetup` as in `example`. The
+it replaced `example`'s envsetup. `make sdk-build` prints a message, a
+greeting chosen by an `if`/`else` on the `OVERLAY_EXAMPLE_GREETING`
+variable, `example`'s own build message (inherited with
+`${{ INHERIT }}`), then another message, and still depends on
+`sdk-envsetup` as in `example`. Run `make sdk-build OVERLAY_EXAMPLE_GREETING=`
+to see the `else` branch. The
 per-git build targets are
 separate, exactly as in `example` -- run them directly to see the
 overlay's `gits.modify` and `sdk.yml`'s own new git in action:

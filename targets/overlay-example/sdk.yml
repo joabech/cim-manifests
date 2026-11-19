@@ -78,18 +78,30 @@ envsetup: |
 # build: extends "example"'s instead of replacing it. ${{ INHERIT }} as a
 # list item stands for the base's list at that position, separately for
 # commands: and depends_on:. Here the inherited build runs between our own
-# two messages, and it keeps its dependency on sdk-envsetup.
+# steps, and it keeps its dependency on sdk-envsetup.
 #
-# ${{ INHERIT }} must be a list item of its own, and it inserts the base's
-# whole list as one block.
+# commands: is a block string here, so ${{ INHERIT }} is simply a line of its
+# own. Every line becomes one Makefile recipe line, and Make runs each line
+# in its own shell. A multi-line shell construct such as this if/else must
+# therefore be joined with a trailing backslash and ';', as in a Makefile.
+# ${{ VAR }} becomes $(VAR), so the greeting can be overridden at build time:
+#   make sdk-build OVERLAY_EXAMPLE_GREETING=
+#
+# ${{ INHERIT }} must be a line of its own, and it inserts the base's whole
+# list as one block (so a base with an if/fi block stays intact).
 ################################################################################
 build:
   depends_on:
     - ${{ INHERIT }}
-  commands:
-    - '@echo "[overlay-example] Before the build inherited from example"'
-    - ${{ INHERIT }}
-    - '@echo "[overlay-example] After the build inherited from example"'
+  commands: |
+    @echo "[overlay-example] Before the build inherited from example"
+    @if [ -n "${{ OVERLAY_EXAMPLE_GREETING }}" ]; then \
+      echo "[overlay-example] Greeting: ${{ OVERLAY_EXAMPLE_GREETING }}"; \
+    else \
+      echo "[overlay-example] No greeting set"; \
+    fi
+    ${{ INHERIT }}
+    @echo "[overlay-example] After the build inherited from example"
 
 ################################################################################
 # overlay: the remove/modify diff applied on top of the "example" target's
