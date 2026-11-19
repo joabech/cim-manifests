@@ -42,6 +42,8 @@ gits:
 copy_files:
   - source: overlay-notes.txt
     dest: overlay-notes.txt
+  - source: overlay-extra.mk
+    dest: overlay-extra.mk
 
 ################################################################################
 # install: a small install step of our own, demonstrating that install:
@@ -61,6 +63,23 @@ install:
 ################################################################################
 variables:
   OVERLAY_EXAMPLE_GREETING: "Hello from overlay-example!"
+
+################################################################################
+# makefile_include: follows the same rule as the phase targets. Defining it
+# here replaces the one inherited from "example" as a whole (files: and
+# exclude: separately), and ${{ INHERIT }} as an item stands for the base's
+# items at that position. Here we keep "example"'s "include extra.mk" and
+# its exclusion of git-sandbox, and add our own include.
+#
+# Without ${{ INHERIT }} the base's entries are, for now, still merged in,
+# with a warning. A later cim release will replace them instead.
+################################################################################
+makefile_include:
+  files:
+    - ${{ INHERIT }}
+    - include overlay-extra.mk
+  exclude:
+    - ${{ INHERIT }}
 
 ################################################################################
 # Phase targets (envsetup/build/test/clean/flash) are NOT part of overlay:.

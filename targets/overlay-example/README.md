@@ -38,13 +38,14 @@ a replaced `envsetup:` and a `build:` that extends the base's with
 | `install`     | `sdk.yml` (own)     | **add** `overlay-greeting`                                   |
 | `install`     | `sdk.yml`'s `overlay:` | **remove** the `scopy` install step                       |
 | `variables`   | `sdk.yml` (own)     | **add** `OVERLAY_EXAMPLE_GREETING` (not present in `example`) |
+| `makefile_include` | `sdk.yml` (own) | **extend** `example`'s with `${{ INHERIT }}` (adds `overlay-extra.mk`) |
 | `envsetup`    | `sdk.yml` (own)     | **replace** `example`'s completely (no `${{ INHERIT }}`)     |
 | `build`       | `sdk.yml` (own)     | **extend** `example`'s with `${{ INHERIT }}` (message before and after) |
 | `os-dependencies.yml`     | own file    | **add** `jq`, alongside `example`'s own packages       |
 | `python-dependencies.yml` | own file    | **add** a `demo` profile, alongside `example`'s own    |
 
-Everything else -- the Arm and LLVM toolchains and `makefile_include:` -- is
-inherited from `example` unchanged.
+Everything else -- the Arm and LLVM toolchains -- is inherited from
+`example` unchanged.
 
 ## Replace or extend a phase target
 
@@ -146,6 +147,7 @@ cat opt/overlay-greeting/README.txt   # prints the OVERLAY_EXAMPLE_GREETING vari
 │                             # and this target's own overlay: remove/modify diff
 ├── os-dependencies.yml        # this target's own OS package list
 ├── python-dependencies.yml    # this target's own Python profiles
-└── overlay-notes.txt          # local file added via sdk.yml's own copy_files:
+├── overlay-notes.txt          # local file added via sdk.yml's own copy_files:
+└── overlay-extra.mk           # extra Makefile, included next to example's extra.mk
 ```
 
