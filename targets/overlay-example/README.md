@@ -17,7 +17,8 @@ describe a *diff* against that base target.
 This target extends [`example`](../example/README.md) and shows every kind
 of change: adding, removing, and modifying entries in `gits:`,
 `toolchains:`, `copy_files:`, and `install:`, plus a new `variables:` entry
-and a scalar section (`envsetup:`) override.
+a replaced `envsetup:` and a `build:` that extends the base's with
+`${{ INHERIT }}`.
 
 > **Requires a `cim` build with the overlay feature.** `extends:`/
 > `overlay:` support is not yet in a released `cim` version. Build `cim`
@@ -37,12 +38,31 @@ and a scalar section (`envsetup:`) override.
 | `install`     | `sdk.yml` (own)     | **add** `overlay-greeting`                                   |
 | `install`     | `sdk.yml`'s `overlay:` | **remove** the `scopy` install step                       |
 | `variables`   | `sdk.yml` (own)     | **add** `OVERLAY_EXAMPLE_GREETING` (not present in `example`) |
-| `envsetup`    | `sdk.yml` (own)     | overridden directly (a plain scalar override)                |
+| `envsetup`    | `sdk.yml` (own)     | **replace** `example`'s completely (no `${{ INHERIT }}`)     |
+| `build`       | `sdk.yml` (own)     | **extend** `example`'s with `${{ INHERIT }}` (message before and after) |
 | `os-dependencies.yml`     | own file    | **add** `jq`, alongside `example`'s own packages       |
 | `python-dependencies.yml` | own file    | **add** a `demo` profile, alongside `example`'s own    |
 
-Everything else -- the Arm and LLVM toolchains, `makefile_include:`, and the
-top-level `build:` target -- is inherited from `example` unchanged.
+Everything else -- the Arm and LLVM toolchains and `makefile_include:` -- is
+inherited from `example` unchanged.
+
+## Replace or extend a phase target
+
+`envsetup:`, `build:`, `test:`, `clean:` and `flash:` are set directly in
+`sdk.yml`, not in `overlay:`. A phase target defined here **replaces** the
+base's as a whole. To keep the base's value and add to it, put
+`${{ INHERIT }}` as a list item where the base's items belong; it works
+separately for `commands:` and `depends_on:`:
+
+```yaml
+build:
+  depends_on:
+    - ${{ INHERIT }}          # the base's dependencies
+  commands:
+    - '@echo "before"'
+    - ${{ INHERIT }}          # the base's commands
+    - '@echo "after"'
+```
 
 ## Build instructions
 
@@ -84,9 +104,11 @@ make sdk-envsetup
 make sdk-build
 ```
 
-`make sdk-envsetup` prints the message overridden directly in
-`overlay-example/sdk.yml`. `make sdk-build` prints `example`'s inherited
-top-level build message (unchanged). The per-git build targets are
+`make sdk-envsetup` prints only the message in `overlay-example/sdk.yml`:
+it replaced `example`'s envsetup. `make sdk-build` prints a message, then
+`example`'s own build message (inherited with `${{ INHERIT }}`), then
+another message, and still depends on `sdk-envsetup` as in `example`. The
+per-git build targets are
 separate, exactly as in `example` -- run them directly to see the
 overlay's `gits.modify` and `sdk.yml`'s own new git in action:
 

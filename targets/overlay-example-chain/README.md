@@ -40,7 +40,8 @@ this instead.
 | `gits`        | `sdk.yml`'s `overlay:` | **modify** `hello-world`'s `build:` message (owned by `overlay-example`) |
 | `toolchains`  | `sdk.yml`'s `overlay:` | **remove** an LLVM toolchain (owned by `example`, two levels up) |
 | `copy_files`  | `sdk.yml` (own)     | **add** `chain-notes.txt`                                          |
-| `envsetup`    | `sdk.yml` (own)     | overridden directly (a plain scalar override, 3rd override in the chain) |
+| `envsetup`    | `sdk.yml` (own)     | **replace** the inherited value (no `${{ INHERIT }}`)       |
+| `build`       | `sdk.yml` (own)     | **extend** with `${{ INHERIT }}`: wraps what `overlay-example` already wrapped around `example`'s build |
 
 Everything else -- `git-sandbox`, the remaining Arm/LLVM toolchains,
 `overlay-notes.txt`, the `overlay-greeting` install step, and

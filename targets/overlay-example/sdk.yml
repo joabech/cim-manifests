@@ -63,15 +63,33 @@ variables:
   OVERLAY_EXAMPLE_GREETING: "Hello from overlay-example!"
 
 ################################################################################
-# Scalar sections (build/test/clean/flash/envsetup/build_folder/
-# makefile_include/direnv/phases) are NOT part of overlay:. They can
-# still be overridden directly here, as a plain whole-value replacement of
-# the value inherited from "example". Here we override envsetup: to show
-# that, while build:/makefile_include:/etc. are all still inherited as-is
-# from "example" unchanged.
+# Phase targets (envsetup/build/test/clean/flash) are NOT part of overlay:.
+# They are set directly here. If this target defines one, it REPLACES the
+# value inherited from "example" as a whole -- both commands: and
+# depends_on:. If it doesn't, the base's value is inherited unchanged.
+#
+# envsetup: replaces "example"'s completely (no ${{ INHERIT }}), so the
+# "Setting up CiM example" message is gone.
 ################################################################################
 envsetup: |
   @echo "Setting up CiM overlay-example (extends: example)"
+
+################################################################################
+# build: extends "example"'s instead of replacing it. ${{ INHERIT }} as a
+# list item stands for the base's list at that position, separately for
+# commands: and depends_on:. Here the inherited build runs between our own
+# two messages, and it keeps its dependency on sdk-envsetup.
+#
+# ${{ INHERIT }} must be a list item of its own, and it inserts the base's
+# whole list as one block.
+################################################################################
+build:
+  depends_on:
+    - ${{ INHERIT }}
+  commands:
+    - '@echo "Before the build inherited from example"'
+    - ${{ INHERIT }}
+    - '@echo "After the build inherited from example"'
 
 ################################################################################
 # overlay: the remove/modify diff applied on top of the "example" target's

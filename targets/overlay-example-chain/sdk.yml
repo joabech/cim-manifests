@@ -46,15 +46,26 @@ copy_files:
     dest: chain-notes.txt
 
 ################################################################################
-# Scalar sections (build/test/clean/flash/envsetup/build_folder/
-# makefile_include/direnv/phases) are NOT part of overlay:. They can
-# still be overridden directly here, as a plain whole-value replacement of
-# the value inherited from "overlay-example" (which itself overrode the
-# value inherited from "example"). This shows a 3rd override in the same
-# chain.
+# Phase targets (envsetup/build/test/clean/flash) are set directly here,
+# not in overlay:. Without ${{ INHERIT }} a value replaces the one
+# inherited from "overlay-example" as a whole. With it, the inherited value
+# is included at that position -- and what is inherited is already the
+# merge of the levels below ("overlay-example" on top of "example").
+#
+# envsetup: replaces the inherited value (3rd definition in the chain).
+# build: wraps it once more, so the output is our message, then what
+# "overlay-example" printed around "example"'s build, then our message.
 ################################################################################
 envsetup: |
   @echo "Setting up CiM overlay-example-chain (extends: overlay-example)"
+
+build:
+  depends_on:
+    - ${{ INHERIT }}
+  commands:
+    - '@echo "Chain: start"'
+    - ${{ INHERIT }}
+    - '@echo "Chain: end"'
 
 ################################################################################
 # overlay: the remove/modify diff applied on top of the merged
