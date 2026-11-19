@@ -79,7 +79,7 @@ makefile_include:
 
 # This becomes sdk-envsetup target in the generated Makefile
 envsetup: |
-  @echo "Setting up CiM example"
+  @echo "[example] Setting up"
 
 # Example showing how you can use depends_on to create dependencies between targets
 # This becomes sdk-build target in the generated Makefile
@@ -87,7 +87,7 @@ build:
   depends_on:
     - sdk-envsetup
   commands: |
-    @echo "Building CiM example" 
+    @echo "[example] Building"
 
 ################################################################################
 # Gits for the project

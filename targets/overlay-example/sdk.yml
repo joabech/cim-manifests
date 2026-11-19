@@ -69,10 +69,10 @@ variables:
 # depends_on:. If it doesn't, the base's value is inherited unchanged.
 #
 # envsetup: replaces "example"'s completely (no ${{ INHERIT }}), so the
-# "Setting up CiM example" message is gone.
+# "[example] Setting up" message is gone.
 ################################################################################
 envsetup: |
-  @echo "Setting up CiM overlay-example (extends: example)"
+  @echo "[overlay-example] Setting up (replaces the envsetup of example)"
 
 ################################################################################
 # build: extends "example"'s instead of replacing it. ${{ INHERIT }} as a
@@ -87,9 +87,9 @@ build:
   depends_on:
     - ${{ INHERIT }}
   commands:
-    - '@echo "Before the build inherited from example"'
+    - '@echo "[overlay-example] Before the build inherited from example"'
     - ${{ INHERIT }}
-    - '@echo "After the build inherited from example"'
+    - '@echo "[overlay-example] After the build inherited from example"'
 
 ################################################################################
 # overlay: the remove/modify diff applied on top of the "example" target's

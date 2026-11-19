@@ -57,15 +57,15 @@ copy_files:
 # "overlay-example" printed around "example"'s build, then our message.
 ################################################################################
 envsetup: |
-  @echo "Setting up CiM overlay-example-chain (extends: overlay-example)"
+  @echo "[overlay-example-chain] Setting up (replaces the envsetup of overlay-example)"
 
 build:
   depends_on:
     - ${{ INHERIT }}
   commands:
-    - '@echo "Chain: start"'
+    - '@echo "[overlay-example-chain] Start of the build inherited from overlay-example"'
     - ${{ INHERIT }}
-    - '@echo "Chain: end"'
+    - '@echo "[overlay-example-chain] End of the build inherited from overlay-example"'
 
 ################################################################################
 # overlay: the remove/modify diff applied on top of the merged
