@@ -418,9 +418,8 @@ gits:
     commit: 23d032e6e0a973810c6aedf165441592641b60f4
     group: [alif]
 
-  # Build fragments: cim includes build/<git>.mk for each git, so
-  # datax-rt-framework.mk is picked up for the datax-rt-framework git.
-  # FIXME: local path until the fragments are pushed; then use the real URL.
+  # Build fragments: cim includes build/<git>.mk for each git
+  # FIXME: joabech is not the long-run correct URL for this
   - name: build
-    url: ~/devel/build
+    url: https://github.com/joabech/build.git
     commit: datax-rt-framework-suggestion
