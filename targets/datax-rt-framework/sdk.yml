@@ -291,7 +291,6 @@ install:
       - jlink
       - alif-setools
       - alif-apss
-      - cramfs-tools
     commands: |
       @echo "SDK dependencies ready."
 
@@ -398,16 +397,6 @@ install:
       payload=$$(($$(grep -anm1 '^MARKER:$$' "$$sdk" | cut -d: -f1) + 1))
       tail -n +$$payload "$$sdk" | tar xJ -C $(ALIF_APSS_DIR)/sysroot --strip-components=3 --exclude='*/usr/bin' --exclude='*/usr/src' --exclude='*/usr/share' ./sysroots/cortexa32hf-neon-poky-linux-musleabi
 
-  # mkcramfs/cramfsck for repacking the A32 rootfs
-  # (lib/target/alif/…/linux/mkrootfs.sh)
-  - name: cramfs-tools
-    os: linux
-    sentinel: true
-    depends_on_gits:
-      - cramfs-tools
-    commands: |
-      $(MAKE) -C $(CRAMFS_TOOLS_DIR)
-
 ################################################################################
 # Git repositories
 ################################################################################
@@ -422,7 +411,8 @@ gits:
     commit: v2024_10
     group: [msdk]
 
-  # The commit Alif's meta-alif cramfs-tools recipe builds
+  # The commit Alif's meta-alif cramfs-tools recipe builds. Built by
+  # build/cramfs-tools.mk.
   - name: cramfs-tools
     url: https://github.com/npitre/cramfs-tools.git
     commit: 23d032e6e0a973810c6aedf165441592641b60f4
