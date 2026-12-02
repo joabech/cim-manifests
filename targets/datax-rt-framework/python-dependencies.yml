@@ -3,8 +3,8 @@
 
 # Python package dependencies for different SDK profiles
 #
-# These populate the workspace venv ($WORKSPACE/.venv), which dxrt-setup.sh puts
-# on PATH. Per-repository requirements belong in sdk.yml under a git's
+# These populate the workspace venv ($WORKSPACE/.venv), which DXRT_ENV puts on
+# the PATH of the commands that need it (see datax-rt-framework.mk). Per-repository requirements belong in sdk.yml under a git's
 # `python-deps:` instead, so they are pruned together with that repository
 # (except datax-rt-framework's own; see the datax-rt-cli install target).
 

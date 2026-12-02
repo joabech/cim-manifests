@@ -283,12 +283,6 @@ copy_files:
 # Install targets
 ################################################################################
 install:
-  # Extension hook: a target that extends this one adds its prerequisites here
-  # (see its overlay), so it does not have to repeat the sdk-deps list.
-  - name: sdk-deps-extra
-    commands: |
-      @true
-
   - name: sdk-deps
     depends_on:
       - python-deps
@@ -298,7 +292,6 @@ install:
       - alif-setools
       - alif-apss
       - cramfs-tools
-      - sdk-deps-extra
     commands: |
       @echo "SDK dependencies ready."
 
