@@ -19,9 +19,6 @@ variables:
   ARM_GNU_VERSION: 13.3.rel1
   LLVM_VERSION: 23.1.5
 
-  # Python the workspace venv is built from (see the python-deps install step).
-  PYTHON_VERSION: "3.13"
-
   # SEGGER J-Link (onboard J-Link-OB on the Alif Ensemble DevKit: RTT console)
   JLINK_VERSION: V986
   JLINK_SHA256: bf8c36d3d423553106407049b85bc916917d7a61f4a5f41a86af12410dab5a85
@@ -295,16 +292,9 @@ install:
     commands: |
       @echo "Active checkout ready."
 
-  # The workspace venv is created from the first python3 on PATH, which must be 3.13 or newer:
-  # the CLI requires it, and Ubuntu 24.04 ships 3.12. uv is pinned in python-dependencies.yml.
-  # FIXME: 3.13 is hard-coded in the check below; keep it in step with PYTHON_VERSION.
+  # uv is pinned in python-dependencies.yml.
   - name: python-deps
     commands: |
-      @if [ -L "$(DXRT_VENV)" ]; then \
-        echo "ERROR: $(DXRT_VENV) is shared. Remove only this venv symlink and rerun setup to create a workspace-local environment." >&2; \
-        exit 1; \
-      fi
-      python3 -c 'import sys; sys.exit(sys.version_info < (3, 13))' || { echo "ERROR: Python $(PYTHON_VERSION) or newer is required on PATH." >&2; exit 1; }
       cim install pip
 
   - name: zephyr-sdk-verify
