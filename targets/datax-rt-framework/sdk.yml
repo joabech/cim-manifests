@@ -371,16 +371,16 @@ install:
   # Linux only (`os: linux`); the package is x86_64, and `os:` cannot filter by
   # arch. Portable tarball rather than the .deb: no root, and no udevadm (the
   # container has no udev). The download is gated behind SEGGER's license form;
-  # the POST accepts it. cim runs these in `( … ) && touch <sentinel>`, where
-  # set -e has no effect: hence `|| exit 1`.
+  # the POST accepts it. cim joins the lines of a `commands:` block with `&&`, so
+  # a failing line stops the step; do not end a line with a backslash.
   - name: jlink
     os: linux
     sentinel: true
     commands: |
-      mkdir -p downloads $(JLINK_DIR) || exit 1
-      curl -fsSL -d accept_license_agreement=accepted -d submit="Download software" -o downloads/JLink_Linux_$(JLINK_VERSION)_x86_64.tgz https://www.segger.com/downloads/jlink/JLink_Linux_$(JLINK_VERSION)_x86_64.tgz || exit 1
-      echo "$(JLINK_SHA256)  downloads/JLink_Linux_$(JLINK_VERSION)_x86_64.tgz" | sha256sum -c - || exit 1
-      tar xzf downloads/JLink_Linux_$(JLINK_VERSION)_x86_64.tgz -C $(JLINK_DIR) --strip-components=1 || exit 1
+      mkdir -p downloads $(JLINK_DIR)
+      curl -fsSL -d accept_license_agreement=accepted -d submit="Download software" -o downloads/JLink.tgz https://www.segger.com/downloads/jlink/JLink_Linux_$(JLINK_VERSION)_x86_64.tgz
+      echo "$(JLINK_SHA256)  downloads/JLink.tgz" | sha256sum -c -
+      tar xzf downloads/JLink.tgz -C $(JLINK_DIR) --strip-components=1
 
   # Unpacked into the workspace, not a read-only location: flash.sh stages
   # images and the TOC config inside the toolkit's own build/ dir.
@@ -388,8 +388,8 @@ install:
     os: linux
     sentinel: true
     commands: |
-      mkdir -p $(ALIF_SETOOLS_DIR) || exit 1
-      tar xf downloads/app-release-exec-linux-$(ALIF_SETOOLS_VERSION).tar -C $(ALIF_SETOOLS_DIR) --strip-components=1 || exit 1
+      mkdir -p $(ALIF_SETOOLS_DIR)
+      tar xf downloads/app-release-exec-linux-$(ALIF_SETOOLS_VERSION).tar -C $(ALIF_SETOOLS_DIR) --strip-components=1
 
   # The SDK installer carries its payload as a tar.xz after its MARKER: line.
   # Only the target sysroot comes out, without its target executables, sources
@@ -398,12 +398,12 @@ install:
   - name: alif-apss
     sentinel: true
     commands: |
-      mkdir -p $(ALIF_APSS_DIR)/BASE_IMAGES $(ALIF_APSS_DIR)/TINY_IMAGES $(ALIF_APSS_DIR)/sysroot || exit 1
-      cp -L downloads/alif-apss/BASE_IMAGES/* $(ALIF_APSS_DIR)/BASE_IMAGES/ || exit 1
-      cp -L downloads/alif-apss/TINY_IMAGES/* $(ALIF_APSS_DIR)/TINY_IMAGES/ || exit 1
+      mkdir -p $(ALIF_APSS_DIR)/BASE_IMAGES $(ALIF_APSS_DIR)/TINY_IMAGES $(ALIF_APSS_DIR)/sysroot
+      cp -L downloads/alif-apss/BASE_IMAGES/* $(ALIF_APSS_DIR)/BASE_IMAGES/
+      cp -L downloads/alif-apss/TINY_IMAGES/* $(ALIF_APSS_DIR)/TINY_IMAGES/
       sdk=downloads/alif-apss/sdk-installer.sh
       payload=$$(($$(grep -anm1 '^MARKER:$$' "$$sdk" | cut -d: -f1) + 1))
-      tail -n +$$payload "$$sdk" | tar xJ -C $(ALIF_APSS_DIR)/sysroot --strip-components=3 --exclude='*/usr/bin' --exclude='*/usr/src' --exclude='*/usr/share' ./sysroots/cortexa32hf-neon-poky-linux-musleabi || exit 1
+      tail -n +$$payload "$$sdk" | tar xJ -C $(ALIF_APSS_DIR)/sysroot --strip-components=3 --exclude='*/usr/bin' --exclude='*/usr/src' --exclude='*/usr/share' ./sysroots/cortexa32hf-neon-poky-linux-musleabi
 
   # mkcramfs/cramfsck for repacking the A32 rootfs
   # (lib/target/alif/…/linux/mkrootfs.sh)
