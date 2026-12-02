@@ -21,6 +21,9 @@ variables:
   ZEPHYR_SDK_ARCHIVE_VERSION: 1.0.1
   ARM_GNU_VERSION: 13.3.rel1
   LLVM_VERSION: 23.1.5
+  LLVM_URL: https://github.com/llvm/llvm-project/releases/download/llvmorg
+  GCC_URL: https://developer.arm.com/-/media/Files/downloads/gnu
+  ZEPHYR_SDK_URL: https://github.com/zephyrproject-rtos/sdk-ng/releases/download
 
   # SEGGER J-Link (onboard J-Link-OB on the Alif Ensemble DevKit: RTT console)
   JLINK_VERSION: V986
@@ -76,7 +79,7 @@ toolchains:
   # Upstream builds these on Ubuntu 22.04 for compatibility with the supported
   # Linux hosts.
   - name: LLVM-${{ LLVM_VERSION }}-Linux-X64.tar.xz
-    url: https://github.com/llvm/llvm-project/releases/download/llvmorg-${{ LLVM_VERSION }}
+    url: ${{ LLVM_URL }}-${{ LLVM_VERSION }}
     destination: toolchains/llvm
     strip_components: 1
     os: linux
@@ -84,7 +87,7 @@ toolchains:
     sha256: f72edb0b36580ece7f52e23858f00c18fad4e87395ea7ad05d7e55c39f8fc78a
 
   - name: LLVM-${{ LLVM_VERSION }}-Linux-ARM64.tar.xz
-    url: https://github.com/llvm/llvm-project/releases/download/llvmorg-${{ LLVM_VERSION }}
+    url: ${{ LLVM_URL }}-${{ LLVM_VERSION }}
     destination: toolchains/llvm
     strip_components: 1
     os: linux
@@ -92,7 +95,7 @@ toolchains:
     sha256: 44f1e4b7a125b2763d56386a199928dd57ec32e151cc6042dce2f7b0da7bb651
 
   - name: LLVM-${{ LLVM_VERSION }}-macOS-ARM64.tar.xz
-    url: https://github.com/llvm/llvm-project/releases/download/llvmorg-${{ LLVM_VERSION }}
+    url: ${{ LLVM_URL }}-${{ LLVM_VERSION }}
     destination: toolchains/llvm
     strip_components: 1
     os: darwin
@@ -100,7 +103,7 @@ toolchains:
     sha256: aba592b4a15e8f90c634c5367b51ec8418b8bcd2829865db331a17dc9418dcff
 
   - name: arm-gnu-toolchain-${{ ARM_GNU_VERSION }}-x86_64-arm-none-eabi.tar.xz
-    url: https://developer.arm.com/-/media/Files/downloads/gnu/${{ ARM_GNU_VERSION }}/binrel
+    url: ${{ GCC_URL }}/${{ ARM_GNU_VERSION }}/binrel
     destination: toolchains/arm-none-eabi
     strip_components: 1
     os: linux
@@ -108,7 +111,7 @@ toolchains:
     sha256: 95c011cee430e64dd6087c75c800f04b9c49832cc1000127a92a97f9c8d83af4
 
   - name: arm-gnu-toolchain-${{ ARM_GNU_VERSION }}-aarch64-arm-none-eabi.tar.xz
-    url: https://developer.arm.com/-/media/Files/downloads/gnu/${{ ARM_GNU_VERSION }}/binrel
+    url: ${{ GCC_URL }}/${{ ARM_GNU_VERSION }}/binrel
     destination: toolchains/arm-none-eabi
     strip_components: 1
     os: linux
@@ -116,7 +119,7 @@ toolchains:
     sha256: c8824bffd057afce2259f7618254e840715f33523a3d4e4294f471208f976764
 
   - name: arm-gnu-toolchain-${{ ARM_GNU_VERSION }}-darwin-arm64-arm-none-eabi.tar.xz
-    url: https://developer.arm.com/-/media/Files/downloads/gnu/${{ ARM_GNU_VERSION }}/binrel
+    url: ${{ GCC_URL }}/${{ ARM_GNU_VERSION }}/binrel
     destination: toolchains/arm-none-eabi
     strip_components: 1
     os: darwin
@@ -124,7 +127,7 @@ toolchains:
     sha256: fb6921db95d345dc7e5e487dd43b745e3a5b4d5c0c7ca4f707347148760317b4
 
   - name: arm-gnu-toolchain-${{ ARM_GNU_VERSION }}-darwin-x86_64-arm-none-eabi.tar.xz
-    url: https://developer.arm.com/-/media/Files/downloads/gnu/${{ ARM_GNU_VERSION }}/binrel
+    url: ${{ GCC_URL }}/${{ ARM_GNU_VERSION }}/binrel
     destination: toolchains/arm-none-eabi
     strip_components: 1
     os: darwin
@@ -141,7 +144,7 @@ toolchains:
   #
   # Linux x86_64 Host OS
   - name: zephyr-sdk-${{ ZEPHYR_SDK_ARCHIVE_VERSION }}_linux-x86_64_minimal.tar.xz
-    url: https://github.com/zephyrproject-rtos/sdk-ng/releases/download/${{ ZEPHYR_SDK_VERSION }}
+    url: ${{ ZEPHYR_SDK_URL }}/${{ ZEPHYR_SDK_VERSION }}
     destination: toolchains/zephyr-sdk
     strip_components: 1
     os: linux
@@ -154,7 +157,7 @@ toolchains:
     sha256: ca9bc0ff66fafca1dac9d592a36d953cf16d096a9d09b1c0357f021cf9f6a7eb
 
   - name: toolchain_gnu_linux-x86_64_arm-zephyr-eabi.tar.xz
-    url: https://github.com/zephyrproject-rtos/sdk-ng/releases/download/${{ ZEPHYR_SDK_VERSION }}
+    url: ${{ ZEPHYR_SDK_URL }}/${{ ZEPHYR_SDK_VERSION }}
     destination: toolchains/zephyr-sdk/gnu
     strip_components: 0
     os: linux
@@ -163,7 +166,7 @@ toolchains:
 
   # Linux AArch64 Host OS
   - name: zephyr-sdk-${{ ZEPHYR_SDK_ARCHIVE_VERSION }}_linux-aarch64_minimal.tar.xz
-    url: https://github.com/zephyrproject-rtos/sdk-ng/releases/download/${{ ZEPHYR_SDK_VERSION }}
+    url: ${{ ZEPHYR_SDK_URL }}/${{ ZEPHYR_SDK_VERSION }}
     destination: toolchains/zephyr-sdk
     strip_components: 1
     os: linux
@@ -173,7 +176,7 @@ toolchains:
     sha256: d79c5bfc68e679488659bea289a4026e52a64f03338875c8c9c850fff13cee30
 
   - name: toolchain_gnu_linux-aarch64_arm-zephyr-eabi.tar.xz
-    url: https://github.com/zephyrproject-rtos/sdk-ng/releases/download/${{ ZEPHYR_SDK_VERSION }}
+    url: ${{ ZEPHYR_SDK_URL }}/${{ ZEPHYR_SDK_VERSION }}
     destination: toolchains/zephyr-sdk/gnu
     strip_components: 0
     os: linux
@@ -183,7 +186,7 @@ toolchains:
   # macOS arm64 Host OS. The minimal bundle already contains unpacked hosttools
   # (hosttools/opt/openocd), so there is no post-install step.
   - name: zephyr-sdk-${{ ZEPHYR_SDK_ARCHIVE_VERSION }}_macos-aarch64_minimal.tar.xz
-    url: https://github.com/zephyrproject-rtos/sdk-ng/releases/download/${{ ZEPHYR_SDK_VERSION }}
+    url: ${{ ZEPHYR_SDK_URL }}/${{ ZEPHYR_SDK_VERSION }}
     destination: toolchains/zephyr-sdk
     strip_components: 1
     os: darwin
@@ -191,7 +194,7 @@ toolchains:
     sha256: 867063901f39528a6175a80ebc20367bd6cb440593e7e2650eda30392f1f6b65
 
   - name: toolchain_gnu_macos-aarch64_arm-zephyr-eabi.tar.xz
-    url: https://github.com/zephyrproject-rtos/sdk-ng/releases/download/${{ ZEPHYR_SDK_VERSION }}
+    url: ${{ ZEPHYR_SDK_URL }}/${{ ZEPHYR_SDK_VERSION }}
     destination: toolchains/zephyr-sdk/gnu
     strip_components: 0
     os: darwin
@@ -226,18 +229,16 @@ copy_files:
   # release.
   - source: https://alifsemi.com/download/APFW0002
     dest: downloads/app-release-exec-linux-SE_FW_1.112.00_DEV.tar
+    os: linux
     cache: true
     symlink: true
 
   # Alif's A32 Linux release APSS-v2.3.0 is a single 1.4 GB zip; e8_linux_chain
   # needs ~197 MB of it: the DevKit BASE kernel, devicetree and TF-A, the TINY
   # rootfs, and the SDK installer (for its target sysroot). Those are stored
-  # uncompressed, so each is a byte range of the zip; the
-  #
-  # ?part= (GitHub ignores it) gives each its own cache entry. On a release bump, list the new
-  # ranges (compress_type 0 = stored) and take the sha256s from the unzipped files:
-  #   python3 -c 'import sys,zipfile as Z,struct as S;f=open(sys.argv[1],"rb")
-  #   for i in Z.ZipFile(f).infolist():f.seek(i.header_offset+26);o=i.header_offset+30+sum(S.unpack("<HH",f.read(4)));print(f"{o}-{o+i.file_size-1}",i.compress_type,i.filename)' APSS-vX.zip
+  # uncompressed, so each is a byte range of the zip. The ?part= suffix (GitHub
+  # ignores it) gives each range its own cache entry; keep it. To update the
+  # ranges for a new release, see "Updating the APSS Byte Ranges" in README.rst.
   - source: https://github.com/alifsemi/alif_linux-apss-build-setup/releases/download/APSS-v2.3.0/APSS-v2.3.0.zip?part=bl32.bin
     dest: downloads/alif-apss/BASE_IMAGES/bl32.bin
     headers:
@@ -367,17 +368,15 @@ install:
     commands: |
       $(MAKE) --no-print-directory datax-rt-framework-zephyr-pip-deps
 
-  # Portable tarball rather than the .deb: no root, and no udevadm (the
+  # Linux only (`os: linux`); the package is x86_64, and `os:` cannot filter by
+  # arch. Portable tarball rather than the .deb: no root, and no udevadm (the
   # container has no udev). The download is gated behind SEGGER's license form;
   # the POST accepts it. cim runs these in `( … ) && touch <sentinel>`, where
   # set -e has no effect: hence `|| exit 1`.
   - name: jlink
+    os: linux
     sentinel: true
     commands: |
-      if [ "$$(uname -s)" != "Linux" ] || [ "$$(uname -m)" != "x86_64" ]; then
-        echo "Warning: jlink skipped (only the Linux/x86_64 package is wired up, host is $$(uname -s)/$$(uname -m))"
-        exit 0
-      fi
       mkdir -p downloads $(JLINK_DIR) || exit 1
       curl -fsSL -d accept_license_agreement=accepted -d submit="Download software" -o downloads/JLink_Linux_$(JLINK_VERSION)_x86_64.tgz https://www.segger.com/downloads/jlink/JLink_Linux_$(JLINK_VERSION)_x86_64.tgz || exit 1
       echo "$(JLINK_SHA256)  downloads/JLink_Linux_$(JLINK_VERSION)_x86_64.tgz" | sha256sum -c - || exit 1
@@ -386,12 +385,9 @@ install:
   # Unpacked into the workspace, not a read-only location: flash.sh stages
   # images and the TOC config inside the toolkit's own build/ dir.
   - name: alif-setools
+    os: linux
     sentinel: true
     commands: |
-      if [ "$$(uname -s)" != "Linux" ] || [ "$$(uname -m)" != "x86_64" ]; then
-        echo "Warning: alif-setools skipped (only the Linux/x86_64 release is wired up, host is $$(uname -s)/$$(uname -m))"
-        exit 0
-      fi
       mkdir -p $(ALIF_SETOOLS_DIR) || exit 1
       tar xf downloads/app-release-exec-linux-$(ALIF_SETOOLS_VERSION).tar -C $(ALIF_SETOOLS_DIR) --strip-components=1 || exit 1
 
@@ -412,14 +408,11 @@ install:
   # mkcramfs/cramfsck for repacking the A32 rootfs
   # (lib/target/alif/…/linux/mkrootfs.sh)
   - name: cramfs-tools
+    os: linux
     sentinel: true
     depends_on_gits:
       - cramfs-tools
     commands: |
-      if [ "$$(uname -s)" != "Linux" ]; then
-        echo "Warning: cramfs-tools skipped (it needs glibc headers, host is $$(uname -s))"
-        exit 0
-      fi
       $(MAKE) -C $(CRAMFS_TOOLS_DIR)
 
 ################################################################################

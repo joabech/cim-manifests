@@ -51,6 +51,27 @@ Background
 * `Workspace Design`__: how CIM and west share the work, and why the
   workspace is built the way it is.
 
+Maintainer Notes
+----------------
+
+Updating the APSS Byte Ranges
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+``sdk.yml`` downloads only the needed files of the Alif APSS release zip, each
+as a byte range (``Range:`` header). On a release bump:
+
+1. Download the new ``APSS-vX.zip``.
+2. List the stored files and their byte ranges. ``compress_type`` 0 means the
+   file is stored uncompressed, so it can be fetched as a range:
+
+   .. code-block:: shell
+
+      python3 -c 'import sys,zipfile as Z,struct as S;f=open(sys.argv[1],"rb")
+      for i in Z.ZipFile(f).infolist():f.seek(i.header_offset+26);o=i.header_offset+30+sum(S.unpack("<HH",f.read(4)));print(f"{o}-{o+i.file_size-1}",i.compress_type,i.filename)' APSS-vX.zip
+
+3. Update the ``Range:`` header and the ``sha256`` of each entry in
+   ``sdk.yml``. Take the sha256 values from the unzipped files.
+
 .. source-link-targets
 
 .. _Quick Start: doc/quick-start.rst
