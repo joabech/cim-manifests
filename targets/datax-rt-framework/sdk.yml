@@ -304,11 +304,11 @@ install:
 
   - name: python-deps
     commands: |
-      cim install pip
+      @cim install pip
 
   - name: zephyr-sdk-verify
     commands: |
-      if [ "$$(uname -s)-$$(uname -m)" = "Darwin-x86_64" ]; then \
+      @if [ "$$(uname -s)-$$(uname -m)" = "Darwin-x86_64" ]; then \
         echo "Warning: no Zephyr SDK is published for macOS x86_64; Zephyr examples are unavailable on this host."; \
         exit 0; \
       fi; \
@@ -323,20 +323,20 @@ install:
   - name: datax-rt-cli
     commands: |
       @test -x "$(DXRT_VENV)/bin/pip" || { echo "ERROR: prepare SDK dependencies first (make install-sdk-deps)." >&2; exit 1; }
-      cd "$(DATAX_RT_FRAMEWORK_DIR)" && $(DXRT_VENV)/bin/pip install -r requirements.txt \
+      @cd "$(DATAX_RT_FRAMEWORK_DIR)" && $(DXRT_VENV)/bin/pip install -r requirements.txt \
         -r packages/alif/requirements.txt
 
   - name: datax-rt-completion
     depends_on:
       - datax-rt-cli
     commands: |
-      env $(DXRT_ENV) _TYPER_COMPLETE_TEST_DISABLE_SHELL_DETECTION=1 $(DXRT_VENV)/bin/datax-rt --install-completion bash
+      @env $(DXRT_ENV) _TYPER_COMPLETE_TEST_DISABLE_SHELL_DETECTION=1 $(DXRT_VENV)/bin/datax-rt --install-completion bash
 
   - name: yaml-schemas
     depends_on:
       - datax-rt-cli
     commands: |
-      cd "$(DATAX_RT_FRAMEWORK_DIR)" && \
+      @cd "$(DATAX_RT_FRAMEWORK_DIR)" && \
       if ! env $(DXRT_ENV) "$(DXRT_VENV)/bin/datax-rt" schema export --output schemas; then \
         echo "WARNING: YAML schema export failed; continuing workspace setup." >&2; \
       fi
@@ -352,13 +352,13 @@ install:
     depends_on:
       - python-deps
     commands: |
-      $(MAKE) --no-print-directory datax-rt-framework-west-sync
+      @$(MAKE) --no-print-directory datax-rt-framework-west-sync
 
   - name: zephyr-pip-deps
     depends_on:
       - zephyr-workspace
     commands: |
-      $(MAKE) --no-print-directory datax-rt-framework-zephyr-pip-deps
+      @$(MAKE) --no-print-directory datax-rt-framework-zephyr-pip-deps
 
   # Linux only (`os: linux`); the package is x86_64, and `os:` cannot filter by
   # arch. Portable tarball rather than the .deb: no root, and no udevadm (the
