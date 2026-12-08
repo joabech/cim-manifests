@@ -41,6 +41,9 @@ variables:
   # (externally supplied checkout) skips that clone.
   DATAX_RT_FRAMEWORK_DIR: ${{ WORKSPACE }}/datax-rt-framework
   DATAX_RT_FRAMEWORK_ROOT: ${{ DATAX_RT_FRAMEWORK_DIR }}
+  # All build artifacts go under this folder. The framework writes to its own
+  # build/ folder; the build git links that folder here.
+  OUTPUT_DIR: ${{ WORKSPACE }}/out
   DXRT_VENV: ${{ WORKSPACE }}/.venv
   ZEPHYR_WORKSPACE: ${{ WORKSPACE }}/zephyr-ws
   ZEPHYR_BASE: ${{ ZEPHYR_WORKSPACE }}/zephyr
